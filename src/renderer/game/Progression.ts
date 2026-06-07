@@ -1,11 +1,17 @@
 import type { PersistedState } from "./types";
 
+export type ProgressionSnapshot = Pick<
+  PersistedState,
+  "xp" | "level" | "coins" | "totalFocusSeconds" | "sessionsCompleted"
+>;
+
 export class Progression {
   private xp: number;
   private level: number;
   private coins: number;
   private totalFocusSeconds: number;
   private sessionsCompleted: number;
+  private listeners = new Set<(snapshot: ProgressionSnapshot) => void>();
 
   constructor(save: PersistedState) {
     this.xp = save.xp;
@@ -26,9 +32,27 @@ export class Progression {
       this.level += 1;
       this.coins += 25;
     }
+
+    this.emit();
   }
 
-  snapshot(): Pick<PersistedState, "xp" | "level" | "coins" | "totalFocusSeconds" | "sessionsCompleted"> {
+  spendCoins(amount: number): boolean {
+    if (amount <= 0 || this.coins < amount) {
+      return false;
+    }
+
+    this.coins -= amount;
+    this.emit();
+    return true;
+  }
+
+  subscribe(listener: (snapshot: ProgressionSnapshot) => void): () => void {
+    this.listeners.add(listener);
+    listener(this.snapshot());
+    return () => this.listeners.delete(listener);
+  }
+
+  snapshot(): ProgressionSnapshot {
     return {
       xp: this.xp,
       level: this.level,
@@ -36,5 +60,12 @@ export class Progression {
       totalFocusSeconds: this.totalFocusSeconds,
       sessionsCompleted: this.sessionsCompleted
     };
+  }
+
+  private emit(): void {
+    const snapshot = this.snapshot();
+    for (const listener of this.listeners) {
+      listener(snapshot);
+    }
   }
 }

@@ -11,6 +11,10 @@ export type SaveData = {
   longBreakDurationSeconds: number;
   completedPomodoros: number;
   panelCollapsed: boolean;
+  soundEnabled: boolean;
+  notificationsEnabled: boolean;
+  followActiveWindowEnabled: boolean;
+  roamVisibleWindowsEnabled: boolean;
 };
 
 export type WindowPosition = {

@@ -8,7 +8,33 @@ const STATE_ASSET_MAP: Record<PetState, string> = {
   walk: "/cats/Cats/Sprites/Running.png",
   sleep: "/cats/Cats/Sprites/Sleeping.png",
   happy: "/cats/Cats/Sprites/Happy.png",
-  focus: "/cats/Cats/Sprites/Chilling.png"
+  focus: "/cats/Cats/Sprites/Chilling.png",
+  jump: "/cats/Cats/Sprites/Jump.png",
+  surprised: "/cats/Cats/Sprites/Surprised.png",
+  excited: "/cats/Cats/Sprites/Excited.png",
+  carryLeft: "/cats/Cats/Sprites/Box1.png",
+  carryCenter: "/cats/Cats/Sprites/Box2.png",
+  carryRight: "/cats/Cats/Sprites/Box3.png",
+  tickle: "/cats/Cats/Sprites/Tickle.png",
+  crying: "/cats/Cats/Sprites/Crying.png",
+  dance: "/cats/Cats/Sprites/Dance.png"
+};
+
+const STATE_SPEED_MAP: Record<PetState, number> = {
+  idle: 0.12,
+  walk: 0.16,
+  sleep: 0.08,
+  happy: 0.13,
+  focus: 0.09,
+  jump: 0.2,
+  surprised: 0.11,
+  excited: 0.18,
+  carryLeft: 0.1,
+  carryCenter: 0.1,
+  carryRight: 0.1,
+  tickle: 0.16,
+  crying: 0.12,
+  dance: 0.18
 };
 
 function sliceFrames(texture: Texture): Texture[] {
@@ -84,6 +110,7 @@ export class Pet {
 
     this.state = state;
     this.sprite.textures = frames;
+    this.sprite.animationSpeed = STATE_SPEED_MAP[state];
     this.sprite.gotoAndPlay(0);
   }
 

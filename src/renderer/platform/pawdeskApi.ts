@@ -1,10 +1,21 @@
 import type { SaveData } from "../../main/types";
+import type {
+  DesktopCapabilities,
+  DesktopTarget,
+  ForegroundWindowSnapshot
+} from "../../main/desktop/types";
 
 type PawdeskApi = {
   loadSave: () => Promise<SaveData>;
   updateSave: (save: SaveData) => Promise<SaveData>;
+  getDesktopCapabilities: () => Promise<DesktopCapabilities>;
+  listDesktopTargets: () => Promise<DesktopTarget[]>;
+  getForegroundWindow: () => Promise<ForegroundWindowSnapshot>;
   moveWindow: (delta: { x: number; y: number }) => Promise<void>;
+  setWindowPosition: (position: { x: number; y: number }) => Promise<void>;
+  setMousePassthrough: (enabled: boolean) => Promise<void>;
   toggleWindowVisibility: () => Promise<boolean>;
+  notify: (payload: { title: string; body: string }) => Promise<void>;
 };
 
 const defaultSave: SaveData = {
@@ -19,7 +30,11 @@ const defaultSave: SaveData = {
   shortBreakDurationSeconds: 5 * 60,
   longBreakDurationSeconds: 15 * 60,
   completedPomodoros: 0,
-  panelCollapsed: false
+  panelCollapsed: false,
+  soundEnabled: true,
+  notificationsEnabled: true,
+  followActiveWindowEnabled: false,
+  roamVisibleWindowsEnabled: false
 };
 
 function createBrowserFallback(): PawdeskApi {
@@ -45,11 +60,54 @@ function createBrowserFallback(): PawdeskApi {
       window.localStorage.setItem(storageKey, JSON.stringify(save));
       return save;
     },
+    async getDesktopCapabilities() {
+      return {
+        platform: "browser",
+        provider: "browser-fallback",
+        canListDesktopTargets: false,
+        canInspectForegroundWindow: false,
+        canTrackWindowBounds: false,
+        requiresNativeBridge: false
+      } satisfies DesktopCapabilities;
+    },
+    async listDesktopTargets() {
+      return [];
+    },
+    async getForegroundWindow() {
+      return {
+        title: null,
+        processName: null,
+        bounds: null
+      } satisfies ForegroundWindowSnapshot;
+    },
     async moveWindow() {
+      return undefined;
+    },
+    async setWindowPosition() {
+      return undefined;
+    },
+    async setMousePassthrough() {
       return undefined;
     },
     async toggleWindowVisibility() {
       return true;
+    },
+    async notify(payload) {
+      if (!("Notification" in window)) {
+        return;
+      }
+
+      if (Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch {
+          return;
+        }
+      }
+
+      if (Notification.permission === "granted") {
+        new Notification(payload.title, { body: payload.body });
+      }
     }
   };
 }

@@ -13,7 +13,11 @@ const defaultSave: SaveData = {
   shortBreakDurationSeconds: 5 * 60,
   longBreakDurationSeconds: 15 * 60,
   completedPomodoros: 0,
-  panelCollapsed: false
+  panelCollapsed: false,
+  soundEnabled: true,
+  notificationsEnabled: true,
+  followActiveWindowEnabled: false,
+  roamVisibleWindowsEnabled: false
 };
 
 export const store = new Store<{ save: SaveData; windowPosition: WindowPosition | null }>({

@@ -1,4 +1,18 @@
-export type PetState = "idle" | "walk" | "sleep" | "happy" | "focus";
+export type PetState =
+  | "idle"
+  | "walk"
+  | "sleep"
+  | "happy"
+  | "focus"
+  | "jump"
+  | "surprised"
+  | "excited"
+  | "carryLeft"
+  | "carryCenter"
+  | "carryRight"
+  | "tickle"
+  | "crying"
+  | "dance";
 
 export class PetStateMachine {
   private state: PetState = "idle";

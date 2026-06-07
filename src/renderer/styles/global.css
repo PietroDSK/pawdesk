@@ -116,6 +116,64 @@ canvas {
   gap: 8px;
 }
 
+.stats-card,
+.shop-card,
+.preferences-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 248, 236, 0.06);
+  border: 1px solid rgba(255, 248, 236, 0.08);
+}
+
+.stats-header,
+.shop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stats-header span,
+.shop-header span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.shop-header small {
+  font-size: 11px;
+  opacity: 0.66;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-chip {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 248, 236, 0.05);
+}
+
+.stat-chip span {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.68;
+}
+
+.stat-chip strong {
+  font-size: 16px;
+  color: var(--panel-accent);
+}
+
 .preset-button {
   display: grid;
   gap: 2px;
@@ -129,6 +187,70 @@ canvas {
 .panel-actions {
   display: grid;
   gap: 8px;
+}
+
+.accessory-list {
+  display: grid;
+  gap: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.toggle-row input {
+  accent-color: var(--panel-accent);
+}
+
+.integration-copy {
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+.accessory-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.accessory-button:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.accessory-button.is-equipped {
+  border-color: rgba(211, 142, 84, 0.5);
+  background: rgba(211, 142, 84, 0.18);
+}
+
+.accessory-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 248, 236, 0.08);
+  font-size: 16px;
+}
+
+.accessory-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.accessory-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.accessory-copy small {
+  font-size: 11px;
+  opacity: 0.72;
 }
 
 .control-panel button {
