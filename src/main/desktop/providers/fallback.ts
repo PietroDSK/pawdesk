@@ -8,14 +8,16 @@ import type {
 export class FallbackDesktopProvider implements DesktopIntegrationProvider {
   constructor(private readonly platform: NodeJS.Platform) {}
 
-  getCapabilities(): DesktopCapabilities {
+  async getCapabilities(): Promise<DesktopCapabilities> {
     return {
       platform: this.platform,
       provider: "fallback",
       canListDesktopTargets: false,
       canInspectForegroundWindow: false,
       canTrackWindowBounds: false,
-      requiresNativeBridge: true
+      requiresNativeBridge: true,
+      accessStatus: "unavailable",
+      accessHint: "Desktop integration is only implemented for Windows and macOS."
     };
   }
 

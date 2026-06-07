@@ -1,4 +1,5 @@
 export type DesktopTargetKind = "desktop-icon" | "application-window" | "taskbar" | "unknown";
+export type DesktopAccessStatus = "granted" | "denied" | "unavailable" | "unknown";
 
 export type DesktopTarget = {
   id: string;
@@ -22,6 +23,8 @@ export type DesktopCapabilities = {
   canInspectForegroundWindow: boolean;
   canTrackWindowBounds: boolean;
   requiresNativeBridge: boolean;
+  accessStatus: DesktopAccessStatus;
+  accessHint?: string | null;
 };
 
 export type ForegroundWindowSnapshot = {
@@ -33,7 +36,7 @@ export type ForegroundWindowSnapshot = {
 };
 
 export interface DesktopIntegrationProvider {
-  getCapabilities(): DesktopCapabilities;
+  getCapabilities(): Promise<DesktopCapabilities>;
   listDesktopTargets(): Promise<DesktopTarget[]>;
   getForegroundWindow(): Promise<ForegroundWindowSnapshot>;
 }

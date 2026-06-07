@@ -29,15 +29,44 @@ async function runJxaJson<T>(script: string): Promise<T> {
   return JSON.parse(stdout.trim()) as T;
 }
 
+async function probeMacOSAccess(): Promise<{ accessStatus: DesktopCapabilities["accessStatus"]; accessHint: string | null }> {
+  const script = `
+    const systemEvents = Application("System Events");
+    const finder = Application("Finder");
+    try {
+      systemEvents.applicationProcesses.whose({ frontmost: true })();
+      finder.desktop.window.bounds();
+      JSON.stringify({ accessStatus: "granted", accessHint: null });
+    } catch (error) {
+      JSON.stringify({
+        accessStatus: "denied",
+        accessHint: "Allow Accessibility access for the app or terminal in System Settings > Privacy & Security > Accessibility."
+      });
+    }
+  `;
+
+  try {
+    return await runJxaJson<{ accessStatus: DesktopCapabilities["accessStatus"]; accessHint: string | null }>(script);
+  } catch {
+    return {
+      accessStatus: "unknown",
+      accessHint: "Unable to verify macOS accessibility access from this environment."
+    };
+  }
+}
+
 export class MacOSDesktopProvider implements DesktopIntegrationProvider {
-  getCapabilities(): DesktopCapabilities {
+  async getCapabilities(): Promise<DesktopCapabilities> {
+    const access = await probeMacOSAccess();
     return {
       platform: "darwin",
       provider: "jxa-system-events",
-      canListDesktopTargets: true,
-      canInspectForegroundWindow: true,
+      canListDesktopTargets: access.accessStatus === "granted",
+      canInspectForegroundWindow: access.accessStatus === "granted",
       canTrackWindowBounds: false,
-      requiresNativeBridge: false
+      requiresNativeBridge: false,
+      accessStatus: access.accessStatus,
+      accessHint: access.accessHint
     };
   }
 

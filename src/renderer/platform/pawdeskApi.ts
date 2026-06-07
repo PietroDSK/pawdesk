@@ -67,7 +67,9 @@ function createBrowserFallback(): PawdeskApi {
         canListDesktopTargets: false,
         canInspectForegroundWindow: false,
         canTrackWindowBounds: false,
-        requiresNativeBridge: false
+        requiresNativeBridge: false,
+        accessStatus: "unavailable",
+        accessHint: "Desktop integration is not available in browser preview."
       } satisfies DesktopCapabilities;
     },
     async listDesktopTargets() {

@@ -3,6 +3,7 @@ import { ACCESSORY_CATALOG } from "../game/AccessorySystem";
 import type { FocusSessionSnapshot, SessionPhase } from "../game/FocusSession";
 import type { ProgressionSnapshot } from "../game/Progression";
 import { DesktopIntegrationClient } from "../integration/DesktopIntegrationClient";
+import type { DesktopCapabilities } from "../../main/desktop/types";
 
 const FOCUS_PRESETS = [
   { label: "Quick 25", minutes: 25, description: "Classic pomodoro" },
@@ -158,6 +159,7 @@ export class SettingsPanel {
     const desktopCapabilities = panel.querySelector('[data-role="desktop-capabilities"]');
     const desktopForeground = panel.querySelector('[data-role="desktop-foreground"]');
     const desktopTargetCount = panel.querySelector('[data-role="desktop-target-count"]');
+    const refreshDesktopButton = panel.querySelector('[data-action="refresh-desktop-integration"]');
     const focus = this.game.getFocusSession();
     const progression = this.game.getProgression();
     const accessorySystem = this.game.getAccessorySystem();
@@ -267,12 +269,43 @@ export class SettingsPanel {
       renderAccessories();
     });
 
+    const syncDesktopControlAvailability = (capabilities: DesktopCapabilities) => {
+      const integrationReady = capabilities.accessStatus === "granted" && capabilities.canInspectForegroundWindow;
+
+      if (followWindowToggle instanceof HTMLInputElement) {
+        followWindowToggle.disabled = !integrationReady;
+      }
+
+      if (roamWindowsToggle instanceof HTMLInputElement) {
+        roamWindowsToggle.disabled = !integrationReady;
+      }
+
+      if (refreshDesktopButton instanceof HTMLButtonElement) {
+        refreshDesktopButton.disabled = !integrationReady && capabilities.accessStatus !== "unknown";
+      }
+
+      if (!integrationReady) {
+        if (this.game.isRoamVisibleWindowsEnabled()) {
+          this.game.setRoamVisibleWindowsEnabled(false);
+        }
+
+        if (this.game.isFollowActiveWindowEnabled()) {
+          this.game.setFollowActiveWindowEnabled(false);
+        }
+
+        if (followWindowToggle instanceof HTMLInputElement) {
+          followWindowToggle.checked = false;
+        }
+
+        if (roamWindowsToggle instanceof HTMLInputElement) {
+          roamWindowsToggle.checked = false;
+        }
+      }
+    };
+
     const refreshDesktopIntegration = async () => {
-      const [capabilities, foregroundWindow, targets] = await Promise.all([
-        this.desktopIntegration.getCapabilities(),
-        this.desktopIntegration.getForegroundWindow(),
-        this.desktopIntegration.listTargets()
-      ]);
+      const capabilities = await this.desktopIntegration.getCapabilities();
+      syncDesktopControlAvailability(capabilities);
 
       if (desktopProvider) {
         desktopProvider.textContent = capabilities.provider;
@@ -281,12 +314,35 @@ export class SettingsPanel {
       if (desktopCapabilities) {
         const lines = [
           `Platform: ${capabilities.platform}`,
+          `Access: ${capabilities.accessStatus}`,
           `List desktop targets: ${capabilities.canListDesktopTargets ? "ready" : "pending native bridge"}`,
           `Inspect foreground window: ${capabilities.canInspectForegroundWindow ? "ready" : "pending native bridge"}`,
           `Track window bounds: ${capabilities.canTrackWindowBounds ? "ready" : "pending native bridge"}`
         ];
-        desktopCapabilities.textContent = lines.join(" • ");
+        desktopCapabilities.textContent = capabilities.accessHint
+          ? `${lines.join(" • ")} • ${capabilities.accessHint}`
+          : lines.join(" • ");
       }
+
+      if (capabilities.accessStatus !== "granted" || !capabilities.canInspectForegroundWindow) {
+        if (desktopForeground) {
+          desktopForeground.textContent = capabilities.accessStatus === "denied"
+            ? "Foreground window: unavailable until macOS accessibility access is granted"
+            : "Foreground window: unavailable";
+        }
+
+        if (desktopTargetCount) {
+          desktopTargetCount.textContent = capabilities.accessStatus === "denied"
+            ? "Visible windows: unavailable until macOS accessibility access is granted"
+            : "Visible windows: unavailable";
+        }
+        return;
+      }
+
+      const [foregroundWindow, targets] = await Promise.all([
+        this.desktopIntegration.getForegroundWindow(),
+        this.desktopIntegration.listTargets({ forceRefresh: true })
+      ]);
 
       if (desktopForeground) {
         const title = foregroundWindow.title ?? "none";

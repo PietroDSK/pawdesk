@@ -23,7 +23,7 @@ function createProvider(): DesktopIntegrationProvider {
 export class DesktopIntegrationService {
   private readonly provider = createProvider();
 
-  getCapabilities(): DesktopCapabilities {
+  async getCapabilities(): Promise<DesktopCapabilities> {
     return this.provider.getCapabilities();
   }
 

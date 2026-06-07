@@ -118,14 +118,16 @@ function inferTargetKind(item: PowerShellWindow): DesktopTarget["kind"] {
 }
 
 export class WindowsDesktopProvider implements DesktopIntegrationProvider {
-  getCapabilities(): DesktopCapabilities {
+  async getCapabilities(): Promise<DesktopCapabilities> {
     return {
       platform: "win32",
       provider: "powershell-win32",
       canListDesktopTargets: true,
       canInspectForegroundWindow: true,
       canTrackWindowBounds: false,
-      requiresNativeBridge: false
+      requiresNativeBridge: false,
+      accessStatus: "granted",
+      accessHint: null
     };
   }
 
