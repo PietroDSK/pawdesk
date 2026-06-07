@@ -9,7 +9,9 @@ export type DesktopSurface =
   | "desktop-left"
   | "desktop-center"
   | "desktop-right"
-  | "taskbar";
+  | "taskbar-bottom"
+  | "taskbar-left"
+  | "taskbar-right";
 export type DesktopPinnedTarget = {
   target: ForegroundWindowSnapshot;
   surface: DesktopSurface;
@@ -45,7 +47,7 @@ export class DesktopWindowFollower {
 
   async mount(): Promise<void> {
     const capabilities = await this.desktopIntegration.getCapabilities();
-    if (capabilities.platform !== "win32" || !capabilities.canInspectForegroundWindow) {
+    if ((capabilities.platform !== "win32" && capabilities.platform !== "darwin") || !capabilities.canInspectForegroundWindow) {
       return;
     }
 
@@ -164,14 +166,14 @@ export class DesktopWindowFollower {
     }
 
     const perchX = target.bounds.x + target.bounds.width * this.perchBias;
-    if (this.currentSurface === "left-edge") {
+    if (this.currentSurface === "left-edge" || this.currentSurface === "taskbar-left") {
       return {
         x: Math.round(target.bounds.x - OVERLAY_WIDTH + 104),
         y: Math.round(target.bounds.y - OVERLAY_HEIGHT + Math.min(160, target.bounds.height * 0.42))
       };
     }
 
-    if (this.currentSurface === "right-edge") {
+    if (this.currentSurface === "right-edge" || this.currentSurface === "taskbar-right") {
       return {
         x: Math.round(target.bounds.x + target.bounds.width - 104),
         y: Math.round(target.bounds.y - OVERLAY_HEIGHT + Math.min(160, target.bounds.height * 0.42))

@@ -237,11 +237,25 @@ export class Game {
       }
       this.basePetY = 244;
     } else if (target.kind === "taskbar") {
-      this.walkBounds = {
-        minX: 54,
-        maxX: 366
-      };
-      this.basePetY = 258;
+      if (surface === "taskbar-left") {
+        this.walkBounds = {
+          minX: 58,
+          maxX: 142
+        };
+        this.basePetY = 238;
+      } else if (surface === "taskbar-right") {
+        this.walkBounds = {
+          minX: 278,
+          maxX: 362
+        };
+        this.basePetY = 238;
+      } else {
+        this.walkBounds = {
+          minX: 54,
+          maxX: 366
+        };
+        this.basePetY = 258;
+      }
     } else if (surface === "left-edge") {
       this.walkBounds = {
         minX: 58,
@@ -544,6 +558,18 @@ export class Game {
       }
 
       if (this.activeDesktopTarget.kind === "taskbar") {
+        if (this.activeDesktopTarget.title === "Dock") {
+          if (this.desktopSurface === "taskbar-left") {
+            return "On Dock left";
+          }
+
+          if (this.desktopSurface === "taskbar-right") {
+            return "On Dock right";
+          }
+
+          return "On Dock";
+        }
+
         return "On taskbar";
       }
 
@@ -622,7 +648,13 @@ export class Game {
     let surface: DesktopSurface = "top";
 
     if (target.kind === "taskbar") {
-      surface = "taskbar";
+      if (target.className?.includes("left")) {
+        surface = "taskbar-left";
+      } else if (target.className?.includes("right")) {
+        surface = "taskbar-right";
+      } else {
+        surface = "taskbar-bottom";
+      }
     } else if (target.kind === "desktop-icon") {
       if (relativeX < 0.33) {
         surface = "desktop-left";
@@ -641,7 +673,7 @@ export class Game {
 
     return {
       target: {
-        title: target.kind === "taskbar" ? "Windows taskbar" : target.title,
+        title: target.kind === "taskbar" ? (target.title || "Taskbar") : target.title,
         processName: target.processName ?? null,
         kind: target.kind,
         className: target.className ?? null,
@@ -752,6 +784,24 @@ export class Game {
     }
 
     if (pinned.target.kind === "taskbar") {
+      if (pinned.surface === "taskbar-left") {
+        return {
+          x: 42,
+          y: 120,
+          width: 74,
+          height: 142
+        };
+      }
+
+      if (pinned.surface === "taskbar-right") {
+        return {
+          x: 304,
+          y: 120,
+          width: 74,
+          height: 142
+        };
+      }
+
       return {
         x: 48,
         y: 254,

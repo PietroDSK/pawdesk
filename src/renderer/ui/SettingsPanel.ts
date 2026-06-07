@@ -105,7 +105,7 @@ export class SettingsPanel {
         </div>
         <div class="preferences-card">
           <div class="shop-header">
-            <span>Windows integration</span>
+            <span>Desktop integration</span>
             <small data-role="desktop-provider">Checking runtime</small>
           </div>
           <label class="toggle-row">
