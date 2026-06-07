@@ -10,8 +10,9 @@ import { DesktopIntegrationClient } from "../integration/DesktopIntegrationClien
 import type { DesktopPinnedTarget, DesktopSurface } from "../integration/DesktopWindowFollower";
 import { getPawdeskApi, isElectronRuntime } from "../platform/pawdeskApi";
 
-const ROOM_ASSET = "/cats/CatItems/Rooms/Room1.png";
-const BED_ASSET = "/cats/CatItems/Beds/CatBedBlue.png";
+const assetPath = (path: string) => new URL(path, window.location.href).toString();
+const ROOM_ASSET = assetPath("cats/CatItems/Rooms/Room1.png");
+const BED_ASSET = assetPath("cats/CatItems/Beds/CatBedBlue.png");
 
 type GameOptions = {
   root: HTMLElement;

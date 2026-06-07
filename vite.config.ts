@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  base: "./",
   root: resolve(__dirname, "src/renderer"),
   publicDir: resolve(__dirname, "assets"),
   build: {

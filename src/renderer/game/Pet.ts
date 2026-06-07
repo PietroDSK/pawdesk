@@ -2,22 +2,23 @@ import { AnimatedSprite, Assets, Container, Rectangle, Sprite, Text, Texture } f
 import type { PetState } from "./PetStateMachine";
 
 const FRAME_SIZE = 64;
+const assetPath = (path: string) => new URL(path, window.location.href).toString();
 
 const STATE_ASSET_MAP: Record<PetState, string> = {
-  idle: "/cats/Cats/Sprites/Idle.png",
-  walk: "/cats/Cats/Sprites/Running.png",
-  sleep: "/cats/Cats/Sprites/Sleeping.png",
-  happy: "/cats/Cats/Sprites/Happy.png",
-  focus: "/cats/Cats/Sprites/Chilling.png",
-  jump: "/cats/Cats/Sprites/Jump.png",
-  surprised: "/cats/Cats/Sprites/Surprised.png",
-  excited: "/cats/Cats/Sprites/Excited.png",
-  carryLeft: "/cats/Cats/Sprites/Box1.png",
-  carryCenter: "/cats/Cats/Sprites/Box2.png",
-  carryRight: "/cats/Cats/Sprites/Box3.png",
-  tickle: "/cats/Cats/Sprites/Tickle.png",
-  crying: "/cats/Cats/Sprites/Crying.png",
-  dance: "/cats/Cats/Sprites/Dance.png"
+  idle: assetPath("cats/Cats/Sprites/Idle.png"),
+  walk: assetPath("cats/Cats/Sprites/Running.png"),
+  sleep: assetPath("cats/Cats/Sprites/Sleeping.png"),
+  happy: assetPath("cats/Cats/Sprites/Happy.png"),
+  focus: assetPath("cats/Cats/Sprites/Chilling.png"),
+  jump: assetPath("cats/Cats/Sprites/Jump.png"),
+  surprised: assetPath("cats/Cats/Sprites/Surprised.png"),
+  excited: assetPath("cats/Cats/Sprites/Excited.png"),
+  carryLeft: assetPath("cats/Cats/Sprites/Box1.png"),
+  carryCenter: assetPath("cats/Cats/Sprites/Box2.png"),
+  carryRight: assetPath("cats/Cats/Sprites/Box3.png"),
+  tickle: assetPath("cats/Cats/Sprites/Tickle.png"),
+  crying: assetPath("cats/Cats/Sprites/Crying.png"),
+  dance: assetPath("cats/Cats/Sprites/Dance.png")
 };
 
 const STATE_SPEED_MAP: Record<PetState, number> = {

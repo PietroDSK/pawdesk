@@ -1,10 +1,17 @@
 appId: com.pawdesk.app
 productName: Pawdesk
+artifactName: ${productName}-${version}-${arch}.${ext}
 directories:
   output: release
 files:
   - dist/**/*
   - package.json
+mac:
+  category: public.app-category.productivity
+  target:
+    - dmg
+dmg:
+  writeUpdateInfo: false
 win:
   target:
     - nsis
