@@ -1,0 +1,28 @@
+{
+  "name": "pawdesk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cozy desktop cat companion built with Electron, Vite, TypeScript and PixiJS.",
+  "main": "dist/main/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "start": "electron .",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:win:portable": "npm run build && electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "electron-store": "^10.1.0",
+    "pixi.js": "^8.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

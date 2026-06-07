@@ -1,0 +1,10 @@
+appId: com.pawdesk.app
+productName: Pawdesk
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+win:
+  target:
+    - nsis
