@@ -4,6 +4,7 @@ import type { FocusSessionSnapshot, SessionPhase } from "../game/FocusSession";
 import type { ProgressionSnapshot } from "../game/Progression";
 import { DesktopIntegrationClient } from "../integration/DesktopIntegrationClient";
 import type { DesktopCapabilities } from "../../main/desktop/types";
+import { getPawdeskApi } from "../platform/pawdeskApi";
 
 const FOCUS_PRESETS = [
   { label: "Quick 25", minutes: 25, description: "Classic pomodoro" },
@@ -269,6 +270,15 @@ export class SettingsPanel {
       renderAccessories();
     });
 
+    const expandPanel = () => {
+      panel.classList.remove("is-collapsed");
+      this.game.setPanelCollapsed(false);
+      if (toggle) {
+        toggle.textContent = "Hide";
+        toggle.setAttribute("aria-expanded", "true");
+      }
+    };
+
     const syncDesktopControlAvailability = (capabilities: DesktopCapabilities) => {
       const integrationReady = capabilities.accessStatus === "granted" && capabilities.canInspectForegroundWindow;
 
@@ -450,10 +460,19 @@ export class SettingsPanel {
       }
     });
 
+    const disposeOpenSettings = getPawdeskApi().onOpenSettings(() => {
+      expandPanel();
+      void refreshDesktopIntegration();
+    });
+
     this.root.append(panel);
 
     if (!content) {
       return;
     }
+
+    window.addEventListener("beforeunload", () => {
+      disposeOpenSettings();
+    }, { once: true });
   }
 }

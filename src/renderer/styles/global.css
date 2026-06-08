@@ -38,14 +38,17 @@ canvas {
   left: 16px;
   width: 220px;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 8px;
   padding: 12px;
+  max-height: calc(100% - 32px);
   border: 1px solid var(--panel-border);
   border-radius: 16px;
   background: var(--panel-bg);
   backdrop-filter: blur(12px);
   color: var(--panel-text);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
 }
 
 .control-panel.is-collapsed {
@@ -66,6 +69,18 @@ canvas {
 .panel-content {
   display: grid;
   gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.panel-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.panel-content::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 248, 236, 0.18);
 }
 
 .control-panel.is-collapsed .panel-content {

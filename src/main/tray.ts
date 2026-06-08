@@ -25,6 +25,15 @@ export function createTray(window: BrowserWindow): Tray {
   const syncMenu = () => {
     const menu = Menu.buildFromTemplate([
       {
+        label: "Open Settings",
+        click: () => {
+          window.show();
+          window.focus();
+          window.webContents.send("ui:open-settings");
+        }
+      },
+      { type: "separator" },
+      {
         label: window.isVisible() ? "Hide Pawdesk" : "Show Pawdesk",
         click: () => {
           if (window.isVisible()) {

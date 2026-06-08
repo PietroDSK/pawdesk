@@ -63,14 +63,15 @@ export class Game {
   private readonly dropPreview = new Graphics();
   private pointerDragLast: { x: number; y: number } | null = null;
   private petDragOffset: { x: number; y: number } | null = null;
+  private activePointerId: number | null = null;
   private isMousePassthroughEnabled = false;
-  private walkBounds = { minX: 90, maxX: 330 };
+  private walkBounds = { minX: 42, maxX: 378 };
   private activeDesktopTarget: ForegroundWindowSnapshot | null = null;
   private scriptedStateTimeouts: number[] = [];
   private traversalProgress: number | null = null;
   private traversalDeltaX = 0;
   private traversalDeltaY = 0;
-  private basePetY = 226;
+  private basePetY = 248;
   private desktopSurface: DesktopSurface = "top";
   private desktopFollowerControls: { pinTarget: (target: ForegroundWindowSnapshot, surface: DesktopSurface, durationMs?: number) => void } | null = null;
   private hoveredDropTarget: DesktopPinnedTarget | null = null;
@@ -103,7 +104,7 @@ export class Game {
     await this.mountEnvironment();
     await this.pet.load();
 
-    this.pet.setPosition(240, this.basePetY);
+    this.pet.setPosition(286, this.basePetY);
     this.pet.setAccessory(this.accessorySystem.snapshot().equippedAccessoryId);
     this.redrawBubble();
     this.setupState();
@@ -210,8 +211,12 @@ export class Game {
     this.desktopSurface = surface;
 
     if (!target?.bounds) {
-      this.walkBounds = { minX: 90, maxX: 330 };
-      this.basePetY = 226;
+      this.walkBounds = { minX: 42, maxX: 378 };
+      this.basePetY = 248;
+      this.pet.setPosition(
+        Math.max(this.walkBounds.minX, Math.min(this.walkBounds.maxX, this.pet.container.x || 286)),
+        this.basePetY
+      );
       this.bubble.text = this.getBubbleText(this.stateMachine.get());
       this.redrawBubble();
       return;
@@ -336,19 +341,19 @@ export class Game {
 
     const room = new Sprite(roomTexture);
     room.anchor.set(0.5, 0.5);
-    room.position.set(210, 200);
-    room.scale.set(0.7);
-    room.alpha = 0.96;
+    room.position.set(112, 212);
+    room.scale.set(0.56);
+    room.alpha = 0.84;
 
     const bed = new Sprite(bedTexture);
     bed.anchor.set(0.5, 0.5);
-    bed.position.set(160, 222);
-    bed.scale.set(1.3);
+    bed.position.set(110, 250);
+    bed.scale.set(1.05);
 
-    const shadow = new Graphics();
-    shadow.ellipse(240, 258, 104, 18).fill({ color: 0x080808, alpha: 0.18 });
+    const floorShadow = new Graphics();
+    floorShadow.ellipse(246, 276, 156, 24).fill({ color: 0x080808, alpha: 0.14 });
 
-    this.backgroundLayer.addChild(room, bed, shadow);
+    this.backgroundLayer.addChild(room, bed, floorShadow);
   }
 
   private setupState(): void {
@@ -360,7 +365,7 @@ export class Game {
 
     this.focusSession.subscribe((snapshot) => {
       if (snapshot.currentPhase === "focus") {
-        this.stateMachine.set(snapshot.isRunning ? "focus" : "idle");
+        this.stateMachine.set(snapshot.isRunning ? "focus" : "walk");
         return;
       }
 
@@ -422,6 +427,12 @@ export class Game {
       const localX = event.clientX - rect.left;
       const localY = event.clientY - rect.top;
 
+      if (!this.isPointerOverPet(event)) {
+        return;
+      }
+
+      this.activePointerId = event.pointerId;
+      this.app.canvas.setPointerCapture(event.pointerId);
       this.pointerDragLast = { x: event.screenX, y: event.screenY };
       this.petDragOffset = {
         x: localX - this.pet.container.x,
@@ -438,8 +449,8 @@ export class Game {
       }, 140));
     });
 
-    window.addEventListener("pointermove", (event) => {
-      if (!this.pointerDragLast) {
+    this.app.canvas.addEventListener("pointermove", (event) => {
+      if (!this.pointerDragLast || this.activePointerId !== event.pointerId) {
         return;
       }
 
@@ -450,27 +461,40 @@ export class Game {
 
       this.pointerDragLast = { x: event.screenX, y: event.screenY };
       this.latestDragScreenPoint = { x: event.screenX, y: event.screenY };
+      this.updateCarryState(delta.x);
       if (isElectronRuntime()) {
-        this.updateCarryState(delta.x);
         void this.updateDragHoverState(event.screenX, event.screenY);
-        void getPawdeskApi().moveWindow(delta);
-      } else if (this.petDragOffset) {
+      }
+
+      if (this.petDragOffset) {
         const rect = this.app.canvas.getBoundingClientRect();
         const nextX = event.clientX - rect.left - this.petDragOffset.x;
         const nextY = event.clientY - rect.top - this.petDragOffset.y;
         this.pet.setPosition(
-          Math.max(120, Math.min(320, nextX)),
-          Math.max(170, Math.min(250, nextY))
+          Math.max(48, Math.min(372, nextX)),
+          Math.max(108, Math.min(278, nextY))
         );
       }
     });
 
-    window.addEventListener("pointerup", (event) => {
+    const endDrag = (event: PointerEvent) => {
+      if (this.activePointerId !== event.pointerId) {
+        return;
+      }
+
+      if (this.app.canvas.hasPointerCapture(event.pointerId)) {
+        this.app.canvas.releasePointerCapture(event.pointerId);
+      }
+
+      this.activePointerId = null;
       this.pointerDragLast = null;
       this.petDragOffset = null;
       this.latestDragScreenPoint = null;
       void this.handleDesktopDrop(event.screenX, event.screenY);
-    });
+    };
+
+    this.app.canvas.addEventListener("pointerup", endDrag);
+    this.app.canvas.addEventListener("pointercancel", endDrag);
   }
 
   private setupDesktopInteraction(): void {

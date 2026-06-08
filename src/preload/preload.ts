@@ -1,10 +1,9 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { SaveData } from "../main/types";
-import type {
-  DesktopCapabilities,
-  DesktopTarget,
-  ForegroundWindowSnapshot
-} from "../main/desktop/types";
+
+type SaveData = Record<string, unknown>;
+type DesktopCapabilities = Record<string, unknown>;
+type DesktopTarget = Record<string, unknown>;
+type ForegroundWindowSnapshot = Record<string, unknown> | null;
 
 const api = {
   loadSave: () => ipcRenderer.invoke("save:load") as Promise<SaveData>,
@@ -16,7 +15,14 @@ const api = {
   setWindowPosition: (position: { x: number; y: number }) => ipcRenderer.invoke("window:set-position", position) as Promise<void>,
   setMousePassthrough: (enabled: boolean) => ipcRenderer.invoke("window:set-mouse-passthrough", enabled) as Promise<void>,
   toggleWindowVisibility: () => ipcRenderer.invoke("window:toggle-visibility") as Promise<boolean>,
-  notify: (payload: { title: string; body: string }) => ipcRenderer.invoke("system:notify", payload) as Promise<void>
+  notify: (payload: { title: string; body: string }) => ipcRenderer.invoke("system:notify", payload) as Promise<void>,
+  onOpenSettings: (listener: () => void) => {
+    const wrapped = () => listener();
+    ipcRenderer.on("ui:open-settings", wrapped);
+    return () => {
+      ipcRenderer.removeListener("ui:open-settings", wrapped);
+    };
+  }
 };
 
 contextBridge.exposeInMainWorld("pawdesk", api);

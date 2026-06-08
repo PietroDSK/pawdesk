@@ -16,6 +16,7 @@ type PawdeskApi = {
   setMousePassthrough: (enabled: boolean) => Promise<void>;
   toggleWindowVisibility: () => Promise<boolean>;
   notify: (payload: { title: string; body: string }) => Promise<void>;
+  onOpenSettings: (listener: () => void) => () => void;
 };
 
 const defaultSave: SaveData = {
@@ -110,6 +111,9 @@ function createBrowserFallback(): PawdeskApi {
       if (Notification.permission === "granted") {
         new Notification(payload.title, { body: payload.body });
       }
+    },
+    onOpenSettings() {
+      return () => undefined;
     }
   };
 }
@@ -119,7 +123,7 @@ export function getDefaultSaveData(): SaveData {
 }
 
 export function getPawdeskApi(): PawdeskApi {
-  return window.pawdesk ?? createBrowserFallback();
+  return (window.pawdesk as unknown as PawdeskApi | undefined) ?? createBrowserFallback();
 }
 
 export function isElectronRuntime(): boolean {
